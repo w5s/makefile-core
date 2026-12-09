@@ -37,6 +37,7 @@ EOF
 unset TERM;
 assert "$MAKE_TEST test-included" 'test-included-done'
 assert "$MAKE_TEST test-config-load" 'config=config-mk config_ext=config-base local=local-mk local_ext=local-base'
+assert_raises "bash '$ROOT_DIR/test/module-layout.sh'" 0
 
 # FIXME:
 # assert_snapshot "$MAKE_TEST print-variables" "make_print-variables.out"
