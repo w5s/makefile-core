@@ -3,7 +3,7 @@
 # Stop when errors
 set -euo pipefail
 
-MAKEFILES_PREFIX=".modules"
+MAKEFILES_PREFIX=".make"
 MAKEFILECORE_FILE="$MAKEFILES_PREFIX/core.mk"
 MAKEFILE_CORE_URL=https://raw.githubusercontent.com/w5s/makefile-core/main/core.mk
 INCLUDE_TEMPLATE="include $MAKEFILECORE_FILE"
@@ -22,8 +22,8 @@ if ! grep "$INCLUDE_TEMPLATE" Makefile > /dev/null; then
 # The following files will be included before
 # 1. Makefile.local.mk (⚠️ This file should never be versioned)
 # 2. Makefile.config.mk
-# 3. .modules/core.mk (default values)
-# 4. .modules/*/module.mk
+# 3. .make/core.mk (default values)
+# 4. .make/*/module.mk
 $INCLUDE_TEMPLATE
 $MAKEFILE_CONTENT
 EOF

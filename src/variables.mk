@@ -103,7 +103,7 @@ endif
 endif
 
 # Directory containing all git modules
-MODULES_PATH := .modules
+MODULES_PATH := .make
 
 # Makefile variables
 
@@ -111,7 +111,7 @@ MODULES_PATH := .modules
 MAKEFILE_CORE := $(MODULES_PATH)/core.mk
 ## Upstream for core.mk used by make self-update
 MAKEFILE_CORE_URL ?= https://raw.githubusercontent.com/w5s/makefile-core/main/core.mk
-## Makefiles to be included (default ".modules/*/Makefile", ".modules/*/*.{mk,make}")
+## Makefiles to be included (default ".make/*/module.make", ".make/*/module.mk")
 MAKEFILE_INCLUDE ?= $(wildcard $(MODULES_PATH)/*/module.make) $(wildcard $(MODULES_PATH)/*/module.mk)
 ## Makefiles to be excluded (default "$(MAKEFILE_CORE)")
 MAKEFILE_EXCLUDE ?= $(MAKEFILE_CORE) # Filtrer les fichiers qui commencent par "_"

@@ -2,7 +2,7 @@
 build:
 	@ script/build
 # Update core.mk used by tests
-	@ cp core.mk test/.modules/
+	@ cp core.mk test/.make/
 
 .PHONY: test
 test: build

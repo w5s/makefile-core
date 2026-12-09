@@ -14,7 +14,7 @@ This project aims to standardize most common functionalities. Simply copy and in
   - ✓ Lightweight implementation
   - ✓ Compatible dependency maintainer bot (Renovate)
 - ℹ️ Automatic `make help` command, based on comments
-- 📦 Manage your shared makefile module in `.modules/` with `make self-add` / `make self-update` to sync with git repositories (uses git subtree)
+- 📦 Manage your shared makefile module in `.make/` with `make self-add` / `make self-update` to sync with git repositories (uses git subtree)
 - 🔍 Inspect your variables and env variables with `make print-variables` and `make print-env`
 - ⚒️ Everything is customizable using `Makefile.local.mk` / `Makefile.config.mk`
 
@@ -32,17 +32,17 @@ This project aims to standardize most common functionalities. Simply copy and in
 
 ```shell
 my-project/
-├─ .modules/
+├─ .make/
 │  ├─ core.mk <- COPY https://raw.githubusercontent.com/w5s/makefile-core/main/core.mk
 ├─ Makefile
 ```
 
-**2. Include `.modules/core.mk` in your `Makefile`**
+**2. Include `.make/core.mk` in your `Makefile`**
 
 ```makefile
 # At the start of Makefile
 
-include .modules/core.mk
+include .make/core.mk
 ```
 
 **3. Test that everything is working**
@@ -120,12 +120,12 @@ Example :
 
 ```console
 > make self-add url=https://github.com/ianstormtaylor/makefile-assert
-# It will add /.modules/makefile-assert git submodule
+# It will add .make/makefile-assert as a git subtree
 ```
 
 > [!NOTE]
 >
-> Running this command will create a folder inside `.modules/` using git subtree and a `module.json` file.
+> Running this command will create a folder inside `.make/` using git subtree and a `Makefile.modules.json` file.
 >
 > All modification should be versioned in git.
 
@@ -177,7 +177,7 @@ Override any variables/targets by creating `Makefile.local.mk` / `Makefile.confi
 
 ```shell
 my-project/
-├─ .modules/
+├─ .make/
 │  ├─ ...
 ├─ Makefile
 ├─ Makefile.config.mk <- Will override (versioned)
@@ -186,12 +186,19 @@ my-project/
 
 > [!NOTE]
 >
-> Including  `.modules/core.mk`  will also include files in the following order
+> Including  `.make/core.mk`  will also include files in the following order
 >
 > 1. `<projectDir>/Makefile.local.mk` (not versioned file)
 > 2. `<projectDir>/Makefile.config.mk` (versioned file)
-> 3. `<projectDir>/.modules/core.mk` (default values)
-> 4. `<projectDir>/.modules/*/module.mk`
+> 3. `<projectDir>/.make/core.mk` (default values)
+> 4. `<projectDir>/.make/*/module.mk`
+
+### Migrating from the previous layout
+
+Move `.modules/` to `.make/`, rename `module.json` to
+`Makefile.modules.json`, and update the include in your `Makefile` to
+`.make/core.mk`. Replace the vendored `core.mk` with the new version before
+running `make self-update`. Commit the moved files and manifest together.
 
 ## Contributing
 

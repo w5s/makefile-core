@@ -1,4 +1,4 @@
-MAKEFILE_CORE_MODULES_FILE := module.json
+MAKEFILE_CORE_MODULES_FILE := Makefile.modules.json
 
 ## Commit format: gitmoji | conventional
 MAKEFILE_CORE_GIT_COMMIT_FORMAT ?= conventional
@@ -22,19 +22,19 @@ endif
 
 .self_add_module=$(or $(name), $(notdir $(url)), '')
 
-# Returns a list of all module names from the modules.json file.
+# Returns a list of all module names from the Makefile.modules.json file.
 #
 # Usage:
 #   make self-list
 #
 .PHONY: self-list
-self-list: ## List all installed modules (in module.json)
+self-list: ## List all installed modules (in Makefile.modules.json)
 	$(Q)if [ ! -f "$(MAKEFILE_CORE_MODULES_FILE)" ]; then \
 		$(call panic,$(MAKEFILE_CORE_MODULES_FILE) does not exist. Try make self-add to add modules.); \
 	fi
 	$(Q)$(JQ) -r 'keys[]' $(MAKEFILE_CORE_MODULES_FILE)
 
-# Returns a list of all module names from the modules.json file.
+# Adds a module and records it in Makefile.modules.json.
 #
 # Usage:
 #   make self-add name=<string> url=<git-repository>
@@ -43,7 +43,7 @@ self-list: ## List all installed modules (in module.json)
 #   make self-add name=makefile-ci url=https://github.com/w5s/makefile-ci
 #
 .PHONY: self-add
-self-add: $(MODULES_PATH) ## url=<git-repository> [name=<string>] Install a module in .modules/ (using git subtree)
+self-add: $(MODULES_PATH) ## url=<git-repository> [name=<string>] Install a module in .make/ (using git subtree)
 	$(Q)if [ -z "$(.self_add_module)" ] || [ -z "$(url)" ]; then \
 		$(call panic,Usage: make self-add name=<string> url=<git-repository>); \
 	fi
@@ -68,7 +68,7 @@ self-add: $(MODULES_PATH) ## url=<git-repository> [name=<string>] Install a modu
 		echo "{}" > $(MAKEFILE_CORE_MODULES_FILE); \
 	fi
 
-# Edit module.json file
+# Edit the module manifest
 	$(Q)echo "Adding $(.self_add_module) to $(MAKEFILE_CORE_MODULES_FILE)";
 	$(Q)$(JQ) \
 		'.["$(.self_add_module)"] = "$(url)"' \
@@ -85,7 +85,7 @@ self-add: $(MODULES_PATH) ## url=<git-repository> [name=<string>] Install a modu
 # Example : make self-update
 #
 .PHONY: self-update
-self-update: ## Update all modules (in .modules/)
+self-update: ## Update all modules (in .make/)
 # Update core
 	$(Q)$(MAKE) -f $(firstword $(MAKEFILE_LIST)) self-update.core
 # Update modules
@@ -121,10 +121,10 @@ self-update.modules:
 	@$(call log,info,[Make] Updating $(MODULES_PATH)/* ...,0)
 
 ifeq ($(wildcard $(MAKEFILE_CORE_MODULES_FILE)),)
-# No module.json found
-	@$(call log,warn,[Make] Update skipped (no module.json found),0)
+# No manifest found
+	@$(call log,warn,[Make] Update skipped (no $(MAKEFILE_CORE_MODULES_FILE) found),0)
 else
-# module.json found
+# Manifest found
 	$(Q)$(JQ) -r 'to_entries[] | "\(.key) \(.value)"' $(MAKEFILE_CORE_MODULES_FILE) | while read name repo; do \
 		$(call log,info,>> $$name,1); \
 		tmp=$$(mktemp -d) && \
